@@ -1,5 +1,6 @@
 extends SceneTree
 const Calendar = preload("res://src/core/annual_festival.gd")
+const FestivalArt = preload("res://src/world/festival_art.gd")
 const Complex = preload("res://src/core/hotel_complex.gd")
 const Resort = preload("res://src/core/resort.gd")
 const Catalog = preload("res://src/core/catalog.gd")
@@ -18,6 +19,18 @@ func _init() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	for style in ["alpine","comic","pastel","cinematic","crisp","bauhaus"]:
+		var tree := FestivalArt.make("tree",style)
+		var snowman := FestivalArt.make("snowman",style)
+		var tree_bounds := tree.get_aabb()
+		var snowman_bounds := snowman.get_aabb()
+		check(tree.get_surface_count()==1 and tree_bounds.end.y>20.0 and tree_bounds.size.x<12.0,"Festive star retains a bounded single tree mesh: "+style)
+		check(snowman.get_surface_count()==1 and snowman_bounds.end.z>2.9 and snowman_bounds.end.y<9.0,"Snowman has a forward carrot and compact winter silhouette: "+style)
+		var tree_vertices: PackedVector3Array = tree.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var tip_faces := 0
+		for point in tree_vertices:
+			if point.y>18.6 and absf(point.z)>0.3: tip_faces+=1
+		check(tip_faces>=2,"Tree star is sculpted on both sides: "+style)
 	var cal:=Calendar.new()
 	cal.path="user://winter_festival_025_test.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(cal.path))
