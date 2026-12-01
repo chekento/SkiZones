@@ -39,6 +39,11 @@ static func building_size(building: Dictionary) -> Vector2:
 	return Vector2(size.y, size.x) if int(building.get("rotation", 0)) % 2 == 1 else size
 
 static func base_building_size(building: Dictionary) -> Vector2:
+	match str(building.kind):
+		"gingerbread_lodge": return Vector2(26,24)
+		"gift_workshop": return Vector2(24,22)
+		"winter_stage": return Vector2(24,18)
+		"market_stall": return Vector2(20,18)
 	if str(building.kind).begins_with("wc_"):
 		return {"wc_dixi":Vector2(8,8),"wc_cabin":Vector2(12,10),"wc_module":Vector2(18,13),"wc_house":Vector2(24,19),"wc_luxury":Vector2(32,24)}.get(building.kind,Vector2(8,8))
 	if building.kind == "town_hall": return Vector2(34, 26)
