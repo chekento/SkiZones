@@ -3,6 +3,7 @@ extends Control
 ## No GPS permission, network request or game-time speedup is involved.
 const L = preload("res://src/core/i18n.gd")
 const AnnualFestival = preload("res://src/core/annual_festival.gd")
+const Catalog = preload("res://src/core/catalog.gd")
 const FloatingFrame = preload("res://src/ui/floating_window.gd")
 const AdventHouse = preload("res://src/world/advent_house_043.gd")
 var hud: CanvasLayer
@@ -129,6 +130,16 @@ func _rebuild(date: Dictionary = {}) -> void:
 			_rebuild()
 		,true)
 		celebrate.disabled=not AnnualFestival.can_celebrate(now) or bool(state.new_year_done)
+	hud._label(contents,L.text("Weihnachtsgebäude selbst bauen"),22,hud.TEAL,true)
+	for kind in Catalog.FESTIVE_BUILDINGS:
+		var build_kind: String = kind
+		var spec_build: Dictionary = Catalog.BUILDINGS[build_kind]
+		var place: Button = hud._button(contents,L.text(spec_build.name)+" · "+hud.money_text(spec_build.cost)+" €",func():
+			close()
+			hud.building_choice.select(Catalog.BUILDINGS.keys().find(build_kind))
+			hud.game.set_tool("building")
+		)
+		place.disabled = not hud.game.points.is_empty()
 	hud._label(contents,L.text("Dekorationswerkstatt · freigeschaltete Gegenstände erscheinen während der Feiertage automatisch an geeigneten Plätzen."),18,hud.TEAL,true)
 	for kind in AnnualFestival.DECORATIONS:
 		var key: String=kind
