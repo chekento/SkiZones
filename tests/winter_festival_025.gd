@@ -1,6 +1,8 @@
 extends SceneTree
 const Calendar = preload("res://src/core/annual_festival.gd")
 const FestivalArt = preload("res://src/world/festival_art.gd")
+const Assets = preload("res://src/world/style_assets.gd")
+const Foot = preload("res://src/core/foot_network.gd")
 const Complex = preload("res://src/core/hotel_complex.gd")
 const Resort = preload("res://src/core/resort.gd")
 const Catalog = preload("res://src/core/catalog.gd")
@@ -31,6 +33,44 @@ func run() -> void:
 		for point in tree_vertices:
 			if point.y>18.6 and absf(point.z)>0.3: tip_faces+=1
 		check(tip_faces>=2,"Tree star is sculpted on both sides: "+style)
+	# These are normal permanent construction assets, not automatic holiday props.
+	var festive := Resort.new()
+	festive.new_game(false)
+	festive.campaign.mode="free"
+	for kind in Catalog.FESTIVE_BUILDINGS:
+		check(Catalog.building_order().has(kind) and Catalog.building_group(kind)=="Weihnachten & Winterfest","Festive building appears in its own catalog category: "+kind)
+		var footprint: Vector2 = Foot.base_building_size({"kind":kind})
+		var dimensions: Vector3 = Assets.dimensions(kind)
+		check(footprint==Vector2(dimensions.x,dimensions.z),"Festive footprint matches construction preview: "+kind)
+		for style in ["alpine","comic","monochrome"]:
+			var mesh: ArrayMesh = Assets.building(kind,1,Color.WHITE,style)
+			check(mesh!=null and mesh.get_surface_count()>0 and mesh.get_aabb().size.y>2,"Actual festive model builds in style "+style+": "+kind)
+		var site: Dictionary = {}
+		for radius in [42.0,58.0,74.0,90.0,106.0]:
+			if not site.is_empty(): break
+			for i in range(24):
+				var at: Vector2 = Terrain.BASE + Vector2.from_angle(float(i)*TAU/24.0)*radius
+				for rotation in range(4):
+					if festive.preview_building(kind,at,rotation).ok:
+						site={"point":at,"rotation":rotation}
+						break
+				if not site.is_empty(): break
+		check(not site.is_empty(),"A real connected construction site exists: "+kind)
+		if site.is_empty(): continue
+		var money_before: float = festive.money
+		var result: Dictionary = festive.build_building(kind,site.point,site.rotation)
+		check(result.ok and festive.money==money_before,"Free mode places festive architecture without charging: "+kind)
+		if not result.ok: continue
+		check(not festive.preview_building(kind,site.point,site.rotation).ok,"Construction prevents overlapping festive buildings: "+kind)
+		check(not festive.upgrade_check(int(festive.buildings[-1].id)).ok,"Decorative building has no unsupported upgrade levels: "+kind)
+	var restored := Resort.new()
+	var saved_festive: Dictionary = festive.snapshot()
+	check(restored.restore(saved_festive).ok,"Festive construction round-trips through actual resort save schema")
+	for kind in Catalog.FESTIVE_BUILDINGS:
+		check(restored.building_count(kind)==1,"Reload preserves placed festive building: "+kind)
+		if restored.building_count(kind)==1:
+			var placed: Dictionary = restored.buildings.filter(func(item):return item.kind==kind)[0]
+			check(restored.demolish(int(placed.id)).ok and restored.building_count(kind)==0,"Placed festive building can be demolished: "+kind)
 	var cal:=Calendar.new()
 	cal.path="user://winter_festival_025_test.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(cal.path))
