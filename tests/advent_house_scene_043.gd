@@ -67,6 +67,22 @@ func run()->void:
 	scene.qa_date_override={"year":2026,"month":12,"day":25,"hour":12,"minute":0,"second":0}
 	scene.build(game.view)
 	check(is_instance_valid(scene.holiday_plaza) and scene.holiday_plaza.get_meta("festival_event","")=="christmas_day","The resort market switches from Nikolaus to its Christmas sculpture")
+	# Real wall-clock rollover must refresh the existing scene without relaunch.
+	scene.qa_date_override={"year":2026,"month":12,"day":30,"hour":23,"minute":0,"second":0}
+	scene.build(game.view)
+	check(scene.firework_nodes.is_empty(),"December 30 retains New Year decoration without premature fireworks")
+	scene.qa_date_override={"year":2026,"month":12,"day":31,"hour":22,"minute":59,"second":59}
+	scene.build(game.view)
+	check(scene.firework_nodes.is_empty(),"No fireworks before the actual New Year evening")
+	scene.qa_date_override={"year":2026,"month":12,"day":31,"hour":23,"minute":0,"second":0}
+	scene.update(game.view,12.0)
+	check(scene.firework_nodes.size()==3,"Hour boundary triggers fireworks without a restart")
+	scene.qa_date_override={"year":2027,"month":1,"day":1,"hour":0,"minute":30,"second":0}
+	scene.update(game.view,12.0)
+	check(scene.firework_nodes.size()==3,"New Year midnight retains festive fireworks")
+	scene.qa_date_override={"year":2027,"month":1,"day":1,"hour":1,"minute":0,"second":0}
+	scene.update(game.view,12.0)
+	check(scene.firework_nodes.is_empty(),"Fireworks end automatically at 01:00 without a restart")
 	scene.qa_date_override={"year":2027,"month":1,"day":2}
 	scene.build(game.view)
 	check(scene.advent_house==null,"Advent house disappears after January 1 without modifying the career")
