@@ -122,7 +122,7 @@ func _refresh(force: bool = false) -> void:
 		if card.button.visible!=matches:card.button.visible=matches
 		if not matches:continue
 		var locked: String=model.build_access_message(card.kind,false)
-		var status_text: String=locked if locked!="" else L.text("Budget reicht noch nicht") if model.money<spec.cost else L.text(Catalog.building_group(card.kind))
+		var status_text: String=locked if locked!="" else L.text("Budget reicht noch nicht") if (model.campaign.get("mode","free")!="free" and model.money<spec.cost) else L.text(Catalog.building_group(card.kind))
 		if card.last_status!=status_text:
 			card.status.text=status_text
 			card.last_status=status_text
@@ -139,7 +139,7 @@ func _refresh(force: bool = false) -> void:
 	preview.queue_redraw()
 	detail.text=L.text(spec.name)+" · "+hud.money_text(spec.cost)+" €\n"+L.text(spec.description)+(L.text("\nBetrieb: %d €/Tag")%L.args(spec.upkeep))
 	if reason!="": detail.text+="\n"+reason
-	choose.disabled=reason!="" or model.money<spec.cost or not hud.game.points.is_empty()
+	choose.disabled=reason!="" or (model.campaign.get("mode","free")!="free" and model.money<spec.cost) or not hud.game.points.is_empty()
 
 func _choose() -> void:
 	hud.building_choice.select(Catalog.BUILDINGS.keys().find(selected_kind))
