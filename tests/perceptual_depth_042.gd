@@ -3,6 +3,7 @@ const Depth = preload("res://src/world/perceptual_depth.gd")
 const Mountain = preload("res://src/core/mountain.gd")
 const View = preload("res://src/world/resort_view.gd")
 const SnowRender = preload("res://src/world/snow_render.gd")
+const Art = preload("res://src/world/alpine_art.gd")
 var passed := 0
 var failed := 0
 
@@ -74,6 +75,29 @@ func run() -> void:
 	mountain.bounds = old_bounds
 	depth.build(parent,mountain)
 	check(transforms(depth)==anchored, "Switching back to a compact map restores deterministic original anchors")
+	# Snow and rock must share a single original mesh and retain a bounded
+	# triangle count for the existing forest MultiMesh renderer.
+	var rock := Art.new().rock()
+	var rock_again := Art.new().rock()
+	var rock_arrays: Array = rock.surface_get_arrays(0)
+	var rock_vertices: PackedVector3Array = rock_arrays[Mesh.ARRAY_VERTEX]
+	var rock_normals: PackedVector3Array = rock_arrays[Mesh.ARRAY_NORMAL]
+	var rock_colors: PackedColorArray = rock_arrays[Mesh.ARRAY_COLOR]
+	check(rock.get_surface_count()==1 and rock_vertices.size()<=450 and rock_vertices.size()>=300, "Layered boulder uses one bounded triangle surface")
+	check(rock_vertices==rock_again.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], "Boulder silhouette is deterministic")
+	var valid_geometry := true
+	var light_faces := 0
+	var dark_faces := 0
+	for i in range(rock_vertices.size()):
+		if not rock_vertices[i].is_finite() or not rock_normals[i].is_finite() or absf(rock_normals[i].length()-1.0)>0.001: valid_geometry=false
+		var tint: Color = rock_colors[i]
+		if tint.r>0.72: light_faces+=1
+		if tint.r<0.48: dark_faces+=1
+	check(valid_geometry and rock_normals.size()==rock_vertices.size(), "Rock has finite geometry and unit normals")
+	check(light_faces>0 and dark_faces>0, "Integrated snow cornice contrasts with exposed shaded rock")
+	check(rock.get_aabb().size.x<12.0 and rock.get_aabb().size.y<6.0 and rock.get_aabb().size.z<10.0, "New rock stays within existing landscape prop scale")
+	var outcrop := Art.new().landscape_detail(5,"alpine")
+	check(outcrop.get_surface_count()==1 and outcrop.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()<=225, "Natural outcrop uses one compact snow-rock mesh")
 	var view := View.new()
 	parent.add_child(view)
 	view.terrain = mountain
