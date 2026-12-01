@@ -20,10 +20,6 @@ const LIFTS := {
 
 const FESTIVE_BUILDINGS := ["gingerbread_lodge","gift_workshop","winter_stage","market_stall"]
 const BUILDINGS := {
-	"gingerbread_lodge":{"name":"Lebkuchen-Festhütte","cost":12500,"upkeep":35,"income":0.0,"appeal":5,"color":"b87747","description":"Festliche Dorfarchitektur mit Zuckerguss und Weihnachtsdekoration."},
-	"gift_workshop":{"name":"Geschenkewerkstatt","cost":16000,"upkeep":45,"income":0.0,"appeal":6,"color":"bc7055","description":"Weihnachtliche Werkstatt als frei platzierbare Dorfattraktion."},
-	"winter_stage":{"name":"Silvester-Festbühne","cost":20000,"upkeep":55,"income":0.0,"appeal":8,"color":"d3ae70","description":"Festliche Bühne für das Winterdorf. Zunächst eine dekorative Attraktion."},
-	"market_stall":{"name":"Weihnachtsmarkt-Bude","cost":6500,"upkeep":20,"income":0.0,"appeal":3,"color":"9c7450","description":"Liebevoller Weihnachtsmarktstand als dekorative Dorfattraktion."},
 	# Independent PUBLIC toilets; hotels and restaurants already include internal WCs.
 	"wc_dixi": {"name":"Portable Toilet","cost":850,"upkeep":15,"income":0.0,"appeal":2,"color":"278fc6","description":"Günstiges mobiles WC für Liftplätze, Pistenränder und den Winterbetrieb. Tankentleerung und Reinigung sind separat."},
 	"wc_cabin": {"name":"Winter-WC-Kabine","cost":2600,"upkeep":28,"income":0.0,"appeal":3,"color":"3d91b2","description":"Zwei robuste WC-Kabinen mit mehr Kapazität und günstiger Wartung."},
@@ -62,7 +58,11 @@ const BUILDINGS := {
 	"printing_press": {"name":"Druckerei & Zeitungsredaktion","cost":33500,"upkeep":230,"income":0.0,"appeal":8,"color":"877a8e","description":"Druckt ein ExtraBlatt mit den fünf neuesten Achievements. Erst danach können Kioske Zeitungen verkaufen."},
 	"newsstand": {"name":"Alpiner Zeitungsstand","cost":8500,"upkeep":75,"income":5.0,"appeal":6,"color":"b89a7b","description":"Verkauft Zeitungen an Besucher, sofern eine geöffnete Dorfredaktion betrieben wird."},
 	"town_hall": {"name":"Rathaus & Ortschronik","cost":18000,"upkeep":0,"income":0.0,"appeal":4,"color":"bc9a6e","description":"Das Stadtgedächtnis: alle veröffentlichten Versionen seit dem ersten Winter, die Bauakten des Gemeinderats und ein Zweimonatsplan für kommende Verbesserungen. In neuen Orten kostenfrei gesetzt."},
-	"first_aid": {"name": "Bergwacht", "cost": 24000, "upkeep": 210, "income": 0.0, "appeal": 8, "color": "dd6c70", "description": "Ein warmer Rückzugsort für erschöpfte Gäste. Ein tatsächlicher Besuch hilft bei Kälte und Müdigkeit."}
+	"first_aid": {"name": "Bergwacht", "cost": 24000, "upkeep": 210, "income": 0.0, "appeal": 8, "color": "dd6c70", "description": "Ein warmer Rückzugsort für erschöpfte Gäste. Ein tatsächlicher Besuch hilft bei Kälte und Müdigkeit."},
+	"gingerbread_lodge":{"name":"Lebkuchen-Festhütte","cost":12500,"upkeep":35,"income":0.0,"appeal":5,"color":"b87747","description":"Festliche Dorfarchitektur mit Zuckerguss und Weihnachtsdekoration."},
+	"gift_workshop":{"name":"Geschenkewerkstatt","cost":16000,"upkeep":45,"income":0.0,"appeal":6,"color":"bc7055","description":"Weihnachtliche Werkstatt als frei platzierbare Dorfattraktion."},
+	"winter_stage":{"name":"Silvester-Festbühne","cost":20000,"upkeep":55,"income":0.0,"appeal":8,"color":"d3ae70","description":"Festliche Bühne für das Winterdorf. Zunächst eine dekorative Attraktion."},
+	"market_stall":{"name":"Weihnachtsmarkt-Bude","cost":6500,"upkeep":20,"income":0.0,"appeal":3,"color":"9c7450","description":"Liebevoller Weihnachtsmarktstand als dekorative Dorfattraktion."}
 }
 
 const LODGING := {
