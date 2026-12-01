@@ -169,6 +169,8 @@ static func upgrade_check(model: RefCounted, id: int) -> Dictionary:
 	var item: Dictionary = model.asset(id)
 	if item.is_empty():
 		return {"ok": false, "message": L.text("Anlage nicht gefunden.")}
+	if item.get("kind","") in Catalog.FESTIVE_BUILDINGS:
+		return {"ok":false,"message":L.text("Festliche Dekoration hat keine Ausbaustufen.")}
 	if item.has("radius"):
 		return {"ok": false, "message": L.text("Mit einer weiteren Gehfläche vergrößern.")}
 	var level: int = item.get("level", 1)
