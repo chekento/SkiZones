@@ -68,6 +68,17 @@ func _free_decoration_site(view: Node3D, at: Vector2, clearance: float, occupied
 		if at.distance_to(site.point)<clearance+float(site.radius):return false
 	return true
 
+## Fireworks are a presentation-only cue, independent of the reward ledger.
+## The hour boundary must change the scene key even if the date is unchanged.
+static func fireworks_active(date: Dictionary) -> bool:
+	if not Calendar.valid_date(date): return false
+	var hour: int = int(date.get("hour",-1))
+	return (int(date.month)==12 and int(date.day)==31 and hour==23) or (int(date.month)==1 and int(date.day)==1 and hour==0)
+
+static func world_key(date: Dictionary) -> String:
+	var stage := "november_poster" if Calendar.preview_poster(date) else Calendar.season(date)
+	return "%d:%02d:%02d:%s:%d" % [int(date.get("year",0)),int(date.get("month",1)),int(date.get("day",1)),stage,int(fireworks_active(date))]
+
 func build(view: Node3D) -> void:
 	if is_instance_valid(root): root.queue_free()
 	root=Node3D.new()
@@ -84,7 +95,7 @@ func build(view: Node3D) -> void:
 	var now:=date_now()
 	var stage:=Calendar.season(now)
 	if Calendar.preview_poster(now): stage="november_poster"
-	_world_key="%d:%02d:%02d:%s" % [int(now.get("year",0)),int(now.get("month",1)),int(now.get("day",1)),stage]
+	_world_key=world_key(now)
 	if stage=="": return
 	# Poster boards are visible throughout the corresponding campaign;
 	# the Advent reward system itself remains disabled before December 1.
@@ -167,7 +178,7 @@ func build(view: Node3D) -> void:
 			advent_house.rotation.y=atan2(toward_village.x,toward_village.y)
 			root.add_child(advent_house)
 			break
-	if stage in ["new_year_eve","new_year"] and int(now.get("hour",0))>=23 or stage=="new_year":
+	if fireworks_active(now):
 		var fx := FestivalArt.make("firework",view.visual_style)
 		fx.surface_set_material(0,view._solid)
 		for i in range(3):
@@ -206,7 +217,7 @@ func update(view: Node3D, delta: float) -> void:
 	if _poll>=12.0:
 		_poll=0.0
 		var date:=date_now()
-		var key:="%d:%02d:%02d:%s" % [int(date.get("year",0)),int(date.get("month",1)),int(date.get("day",1)),"november_poster" if Calendar.preview_poster(date) else Calendar.season(date)]
+		var key:=world_key(date)
 		if key!=_world_key: build(view)
 
 
