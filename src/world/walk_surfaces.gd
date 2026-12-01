@@ -59,7 +59,10 @@ var _keys: Array = []
 var _mesh_tool: SurfaceTool
 var _finished_mesh := ArrayMesh.new()
 
-func start(layout: Dictionary, wear: bool = false) -> void:
+func start(layout: Dictionary, wear: bool = false, season_override: Variant = null) -> void:
+	# Capture seasonal styling once for both synchronous and budgeted builds.
+	# A build crossing midnight must keep its original palette until completion.
+	festival_season = Calendar.season(Calendar.device_now()) if season_override == null else str(season_override)
 	cells.clear()
 	buckets.clear()
 	corners.clear()
@@ -104,10 +107,9 @@ func advance(view: Node3D, budget_usec: int = 2500) -> bool:
 func result() -> ArrayMesh:
 	return _finished_mesh
 
-func build(view: Node3D, override_layout: Dictionary = {}, wear: bool = false) -> ArrayMesh:
+func build(view: Node3D, override_layout: Dictionary = {}, wear: bool = false, season_override: Variant = null) -> ArrayMesh:
 	visual_style = Styles.valid(str(view.get("visual_style")))
-	festival_season = Calendar.season(Calendar.device_now())
-	start(view._pedestrian_snapshot if override_layout.is_empty() else override_layout,wear)
+	start(view._pedestrian_snapshot if override_layout.is_empty() else override_layout,wear,season_override)
 	advance(view,0)
 	return result()
 
