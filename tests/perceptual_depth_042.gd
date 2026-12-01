@@ -83,7 +83,8 @@ func run() -> void:
 	var rock_vertices: PackedVector3Array = rock_arrays[Mesh.ARRAY_VERTEX]
 	var rock_normals: PackedVector3Array = rock_arrays[Mesh.ARRAY_NORMAL]
 	var rock_colors: PackedColorArray = rock_arrays[Mesh.ARRAY_COLOR]
-	check(rock.get_surface_count()==1 and rock_vertices.size()<=450 and rock_vertices.size()>=300, "Layered boulder uses one bounded triangle surface")
+	var rock_indices: PackedInt32Array = rock_arrays[Mesh.ARRAY_INDEX]
+	check(rock.get_surface_count()==1 and rock_indices.size()==372 and rock_vertices.size()<=rock_indices.size(), "Layered boulder uses one bounded indexed triangle surface")
 	check(rock_vertices==rock_again.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], "Boulder silhouette is deterministic")
 	var valid_geometry := true
 	var light_faces := 0
@@ -97,7 +98,7 @@ func run() -> void:
 	check(light_faces>0 and dark_faces>0, "Integrated snow cornice contrasts with exposed shaded rock")
 	check(rock.get_aabb().size.x<12.0 and rock.get_aabb().size.y<6.0 and rock.get_aabb().size.z<10.0, "New rock stays within existing landscape prop scale")
 	var outcrop := Art.new().landscape_detail(5,"alpine")
-	check(outcrop.get_surface_count()==1 and outcrop.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()<=225, "Natural outcrop uses one compact snow-rock mesh")
+	check(outcrop.get_surface_count()==1 and outcrop.surface_get_arrays(0)[Mesh.ARRAY_INDEX].size()==186, "Natural outcrop uses one compact snow-rock mesh")
 	var view := View.new()
 	parent.add_child(view)
 	view.terrain = mountain
