@@ -61,6 +61,7 @@ func run() -> void:
 		var result: Dictionary = festive.build_building(kind,site.point,site.rotation)
 		check(result.ok and festive.money==money_before,"Free mode places festive architecture without charging: "+kind)
 		if not result.ok: continue
+		check(not Activities.start(festive,int(festive.buildings[-1].id)).ok,"Placed decorative building cannot start a phantom paid shift: "+kind)
 		check(not festive.preview_building(kind,site.point,site.rotation).ok,"Construction prevents overlapping festive buildings: "+kind)
 		check(not festive.upgrade_check(int(festive.buildings[-1].id)).ok,"Decorative building has no unsupported upgrade levels: "+kind)
 	var restored := Resort.new()
