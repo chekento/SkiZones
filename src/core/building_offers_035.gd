@@ -1651,8 +1651,13 @@ static func price_report(kind: String, level: int, date: Dictionary = {}) -> Dic
 		"sample_margin": turnover - direct_cost, "products": sellable}
  
 static func valid_catalog() -> bool:
-	if OFFERS.size() != Catalog.BUILDINGS.size(): return false
+	# Permanent festive scenery is constructible but is not a service business.
+	# Require the complete offer ledger for every other catalog entry.
+	if OFFERS.size() != Catalog.BUILDINGS.size() - Catalog.FESTIVE_BUILDINGS.size(): return false
 	for kind in Catalog.BUILDINGS:
+		if kind in Catalog.FESTIVE_BUILDINGS:
+			if OFFERS.has(kind) or not HolidaySales.all_for(kind).is_empty() or float(Catalog.BUILDINGS[kind].income) != 0.0: return false
+			continue
 		if not OFFERS.has(kind): return false
 		var entries: Array = OFFERS[kind]
 		if entries.size() < 3: return false
