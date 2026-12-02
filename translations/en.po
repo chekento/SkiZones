@@ -11026,3 +11026,24 @@ msgstr "Delivery ordered."
 msgid "Bestellung derzeit nicht möglich."
 msgstr "Ordering is currently unavailable."
 
+
+msgid "Weihnachten & Winterfest"
+msgstr "Christmas & Winter Festival"
+
+msgid "Weihnachtsgebäude selbst bauen"
+msgstr "Build your own Christmas buildings"
+
+msgid "Festliche Dekoration hat keine Ausbaustufen."
+msgstr "Festive decorations have no upgrade levels."
+
+msgid "Festliche Dorfarchitektur mit Zuckerguss und Weihnachtsdekoration."
+msgstr "Festive village architecture with icing and Christmas decorations."
+
+msgid "Weihnachtliche Werkstatt als frei platzierbare Dorfattraktion."
+msgstr "A Christmas workshop that can be placed as a village attraction."
+
+msgid "Festliche Bühne für das Winterdorf. Zunächst eine dekorative Attraktion."
+msgstr "A festive stage for the winter village. Initially a decorative attraction."
+
+msgid "Liebevoller Weihnachtsmarktstand als dekorative Dorfattraktion."
+msgstr "A lovingly crafted Christmas market stall as a decorative village attraction."
