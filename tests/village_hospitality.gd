@@ -35,7 +35,12 @@ func run() -> void:
 	model.campaign.mode = "free"
 	model.money = 10000000.0
 	for kind in model.Catalog.BUILDINGS:
-		check(not Activities.spec(kind).is_empty(), "Every constructed building has an interactive activity: " + kind)
+		# Festive scenery is intentionally not an operating business yet.
+		# All other buildings must retain their playable shift activities.
+		if kind in model.Catalog.FESTIVE_BUILDINGS:
+			check(Activities.spec(kind).is_empty() and Ops.building_roles(kind).is_empty(), "Festive scenery has no unsupported shift or staffing requirement: " + kind)
+		else:
+			check(not Activities.spec(kind).is_empty(), "Every operating building has an interactive activity: " + kind)
 	var pizza := place(model, "pizzeria")
 	var cabin := place(model, "cabin")
 	var apartment := place(model, "apartment")

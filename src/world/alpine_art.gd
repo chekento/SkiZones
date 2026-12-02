@@ -292,9 +292,9 @@ func landscape_detail(kind: int, style_id: String = "alpine") -> ArrayMesh:
 				box(Vector3(0,1.2,0),Vector3(2.9,2.2,2.6),stone,Vector3(0,0.33,0.16))
 				box(Vector3(-0.25,2.35,0),Vector3(3.1,0.22,2.4),snow,Vector3(0,0.33,0))
 			else:
-				sphere(Vector3(0,1.2,0),2.3,stone,Vector3(1.3,0.8,1.0))
-				sphere(Vector3(-0.3,2.25,0),2.0,snow,Vector3(1.2,0.20,0.9))
-			box(Vector3(0,1.2,1.65),Vector3(2.9,0.15,0.12),stone.darkened(0.25),Vector3(0,0,0.1))
+				_alpine_boulder(Vector3.ZERO,Vector3(5.2,3.1,4.0),0.63,stone,snow)
+			if sharp:
+				box(Vector3(0,1.2,1.65),Vector3(2.9,0.15,0.12),stone.darkened(0.25),Vector3(0,0,0.1))
 		6: # Frost crystals / glittering low-poly shards.
 			for i in range(5):
 				var at := Vector3(sin(i*2.4)*1.4,0.72,cos(i*2.4)*1.4)
@@ -743,11 +743,51 @@ func village_corner() -> ArrayMesh:
 		soft_box(Vector3(side * 3, 6.9, 0), Vector3(1.3, 0.3, 1.3), Color("e9f0f6"))
 	return finish()
 
+## Irregular layered rock with an integrated snow cornice. Shared geometry:
+## the strata and snow are vertex-colored facets, not extra draw calls.
+func _alpine_boulder(at: Vector3, extent: Vector3, phase: float, stone: Color, snow: Color) -> void:
+	const SIDES := 8
+	var rings: Array[PackedVector3Array] = []
+	for level in range(4):
+		var ring := PackedVector3Array()
+		var radius: float = [0.79, 1.0, 0.88, 0.66][level]
+		for i in range(SIDES):
+			var angle := float(i) * TAU / SIDES + phase
+			var irregularity := 1.0 + 0.12 * sin(float(i) * 2.4 + phase)
+			var elevation: float = [0.0, 0.31, 0.72, 0.92][level]
+			var ridge := 0.065 * sin(angle * 2.0 + phase) if level > 0 else 0.0
+			ring.append(at + Vector3(cos(angle) * radius * irregularity * extent.x * 0.5 + elevation * extent.x * 0.10, (elevation + ridge) * extent.y, sin(angle) * radius * irregularity * extent.z * 0.5))
+		rings.append(ring)
+	for level in range(3):
+		for i in range(SIDES):
+			var next := (i + 1) % SIDES
+			var a: Vector3 = rings[level][i]
+			var b: Vector3 = rings[level][next]
+			var c: Vector3 = rings[level + 1][next]
+			var d: Vector3 = rings[level + 1][i]
+			var tint := stone.darkened(0.16 if level == 0 else 0.06)
+			if level == 2:
+				tint = snow.lerp(stone, 0.13 + 0.19 * (0.5 + 0.5 * sin(float(i) * 1.7 + phase)))
+			elif (i + level) % 3 == 0:
+				tint = tint.lightened(0.11)
+			var outward := Vector3((a.x + b.x) * 0.5 - at.x, 0.0, (a.z + b.z) * 0.5 - at.z)
+			for tri in [[a,b,c],[a,c,d]]:
+				var normal: Vector3 = (tri[1]-tri[0]).cross(tri[2]-tri[0]).normalized()
+				if normal.dot(outward) < 0.0: normal = -normal
+				_facet(tri, normal, tint)
+	var summit := at + Vector3(extent.x * 0.10, extent.y, 0.0)
+	for i in range(SIDES):
+		var a: Vector3 = rings[3][i]
+		var b: Vector3 = rings[3][(i+1)%SIDES]
+		var normal := (b-a).cross(summit-a).normalized()
+		if normal.y < 0.0: normal = -normal
+		_facet([a,b,summit], normal, snow)
+	# Buried underside closes the mesh without an additional material.
+	_facet(Array(rings[0]), Vector3.DOWN, stone.darkened(0.24))
+
 func rock() -> ArrayMesh:
-	soft_box(Vector3(0,1.8,0),Vector3(7.8,4.3,5.6),Color("89979e"),Vector3(0.12,0.25,0.12),0.9)
-	soft_box(Vector3(-2.4,0.9,1.3),Vector3(4.4,2.6,4.2),Color("9aa7ad"),Vector3(-0.12,-0.3,-0.12),0.7)
-	soft_box(Vector3(-0.2,3.65,0),Vector3(7.3,1.2,5.5),Color("edf4f7"),Vector3(0.12,0.25,0.12),0.6)
-	for y in [1.1,1.9]: box(Vector3(0,y,2.85),Vector3(4.3,0.10,0.15),Color("6c7c85"),Vector3(0,0,0.1))
+	_alpine_boulder(Vector3.ZERO, Vector3(7.8,4.4,5.6), 0.25, Color("89979e"), Color("edf4f7"))
+	_alpine_boulder(Vector3(-2.4,-0.1,1.3), Vector3(4.4,2.6,4.2), 1.32, Color("9aa7ad"), Color("e4edf3"))
 	return finish()
 
 func roof(width: float, depth: float, wall_height: float) -> void:

@@ -19,9 +19,14 @@ func _init() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	check(Offers.valid_catalog(),"All currently buildable building types have real levelled offers")
-	check(Offers.OFFERS.size()==Catalog.BUILDINGS.size(),"Offer catalog tracks the complete existing buildings catalog")
+	check(Offers.valid_catalog(),"Every operating business has real levelled offers; decorative buildings cannot invent sales")
+	check(Offers.OFFERS.size()==Catalog.BUILDINGS.size()-Catalog.FESTIVE_BUILDINGS.size(),"Offer catalog covers all nondecorative buildings")
 	for kind in Catalog.BUILDINGS:
+		if kind in Catalog.FESTIVE_BUILDINGS:
+			check(Offers.all_for(kind).is_empty() and Offers.active(kind,1).is_empty() and Offers.locked(kind,1).is_empty(),"Decorative building has no unsupported offers: "+kind)
+			check(Offers.visit_sale({"kind":kind,"level":1},{"id":1,"group_size":4}).is_empty(),"Decorative building cannot create phantom sales: "+kind)
+			check(not Offers.valid_sales({"kind":kind,"product_sales":{"fake":{"quantity":1,"revenue":10.0,"cost":0.0}}}),"Decorative building rejects forged sales: "+kind)
+			continue
 		var base: Array = Offers.active(str(kind),1)
 		check(base.size()>0,"Baseline is immediately active for "+str(kind))
 		check(Offers.active(str(kind),5).size() >= base.size(),"All upgrades preserve baseline in "+str(kind))
