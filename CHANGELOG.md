@@ -1,6 +1,6 @@
 # SkiZones – vollständiges Changelog und APK-Versionsarchiv
 
-Dieses Dokument enthält die ausführlichen technischen Release-Notizen für **57 veröffentlichte Android-Previews**. Die Einträge stammen aus versionierten Dateien unter docs/releases/ oder, falls keine Datei vorliegt, aus dem jeweiligen GitHub-Release. Die tatsächlich vorhandenen APK-Dateien werden direkt verlinkt. Neueste Version zuerst.
+Dieses Dokument enthält die ausführlichen technischen Release-Notizen für **58 veröffentlichte Android-Previews**. Die Einträge stammen aus versionierten Dateien unter docs/releases/ oder, falls keine Datei vorliegt, aus dem jeweiligen GitHub-Release. Die tatsächlich vorhandenen APK-Dateien werden direkt verlinkt. Neueste Version zuerst.
 
 [Spielübersicht](README.md) · [Alle GitHub-Releases](https://github.com/chekento/SkiZones/releases)
 
@@ -8,6 +8,7 @@ Dieses Dokument enthält die ausführlichen technischen Release-Notizen für **5
 
 | Version | Datum (UTC) | Schwerpunkt | APK | Detaillierte Notizen |
 |---|---|---|---|---|
+| **[v0.42.6](https://github.com/chekento/SkiZones/releases/tag/v0.42.6)** | 04.12.2026 | Weihnachtswelt & Dezember-Update | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.6/SkiZones-0.42.6-android-arm64.apk) | [Details](docs/releases/0.42.6.md) |
 | **[v0.42.4](https://github.com/chekento/SkiZones/releases/tag/v0.42.4)** | 21.11.2026 | Spielstandsicherheit: neuestes Backup gewinnt | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.4/SkiZones-0.42.4-android-arm64.apk) | [Details](docs/releases/0.42.4.md) |
 | **[v0.42.3](https://github.com/chekento/SkiZones/releases/tag/v0.42.3)** | 21.11.2026 | P0-Spielstandsicherheit, Personalwege, Rettung und schnelle Nächte | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.3/SkiZones-0.42.3-android-arm64.apk) | [Details](docs/releases/0.42.3.md) |
 | **[v0.42.2](https://github.com/chekento/SkiZones/releases/tag/v0.42.2)** | 19.11.2026 | Personal, Bergwacht und beschleunigte Nächte | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.2/SkiZones-0.42.2-android-arm64.apk) | [Details](docs/releases/0.42.2.md) |
@@ -67,6 +68,31 @@ Dieses Dokument enthält die ausführlichen technischen Release-Notizen für **5
 | **[v0.42.0-test.1](https://github.com/chekento/SkiZones/releases/tag/v0.42.0-test.1)** | 15.11.2026 | Test 1 für Android ARM64 | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.0-test.1/SkiZones-0.42.0-test1-android-arm64.apk) | [Details](https://github.com/chekento/SkiZones/releases/tag/v0.42.0-test.1) |
 
 ## Ausführliches Änderungsprotokoll
+
+## v0.42.6 · Weihnachtswelt & Dezember-Update (04.12.2026)
+
+**Veröffentlichung:** [GitHub Release](https://github.com/chekento/SkiZones/releases/tag/v0.42.6) · **[APK herunterladen](https://github.com/chekento/SkiZones/releases/download/v0.42.6/SkiZones-0.42.6-android-arm64.apk)** (180.0 MiB, ARM64) · [SHA-256-Datei](https://github.com/chekento/SkiZones/releases/download/v0.42.6/SkiZones-0.42.6-android-arm64.apk.sha256) · [Build-Manifest](https://github.com/chekento/SkiZones/releases/download/v0.42.6/manifest.json) · [Originalnotizen](docs/releases/0.42.6.md) · [Quellcode zum Tag](https://github.com/chekento/SkiZones/tree/v0.42.6)
+
+Android ARM64 Preview · VersionCode 63 · Zwischenrelease auf dem Weg zu 0.43.0.
+
+### Neu in diesem Update
+
+- Begehbare Winterdorf-Umgebung mit einem interaktiven 3D-Adventshaus und 24 einzeln antippbaren Türen; die jährlichen Belohnungen werden unabhängig vom Karriere-Spielstand gespeichert.
+- Vier frei platzierbare Weihnachtsgebäude: Lebkuchen-Festhütte, Geschenkewerkstatt, Silvester-Festbühne und Weihnachtsmarkt-Bude. Die Gebäude sind zunächst dekorative Attraktionen ohne eigenen Warenverkauf oder Minispiele. Im freien Baumodus sind sie kostenlos.
+- Saisonale Dekoration, Weihnachts- und Silvester-Szenen sowie überarbeitete Weihnachtsbaum- und Schneemann-Modelle.
+- Verbesserte räumliche PMDD-Tiefenstaffelung, organische Felsen mit Schneekronen und reduzierte Renderlast in großen Panoramen.
+- Beschleunigte Nächte bis 06:50 Uhr auf allen drei Geschwindigkeitsstufen, unter Berücksichtigung laufender Rettungseinsätze.
+- Die Speicher- und Wiederherstellungskorrekturen von 0.42.5 bleiben enthalten. Die neue Version verwendet dieselbe Paketkennung und den bestehenden Signaturschlüssel.
+
+### Installation und Prüfgrenzen
+
+Als Update über die vorhandene App installieren, nicht deinstallieren und keine App-Daten löschen. In der App unter Updates nach der neuen Version suchen. Die öffentliche APK und manifest.json werden ausschließlich durch den regulären Android-Publishing-Workflow nach seinen erfolgreichen Prüfungen bereitgestellt.
+
+Der vorausgehende Funktionsstand 0af7b59 bestand 46 automatisierte Workflows. Diese Freigabe erfordert einen erneuten vollständigen Build mit der neuen Versionskennung einschließlich Android-Emulatoren API 30 und 36, Signaturkontinuität sowie historischer Spielstände. Die automatisierten Tests ersetzen keine Prüfung des individuellen Spielstands oder der Performance auf einem physischen Samsung-Gerät.
+
+Rodelbahnen und Eislaufplätze sind nicht Bestandteil dieses Zwischenreleases.
+
+---
 
 ## v0.42.4 · Spielstandsicherheit: neuestes Backup gewinnt (21.11.2026)
 
