@@ -10965,3 +10965,85 @@ msgstr "A newer save or backup already exists. The older game day was not writte
 
 msgid "Eine neuere Sicherung liegt vor, konnte aber nicht automatisch repariert werden. Die ältere Hauptdatei wird nicht darüber gespeichert."
 msgstr "A newer backup exists but could not be repaired automatically. The older primary will not replace it."
+
+msgid "Diagnose kopieren"
+msgstr "Copy diagnostics"
+
+msgid "Zuerst den Spielstand prüfen."
+msgstr "Check the save first."
+
+msgid "Diagnose in die Zwischenablage kopiert."
+msgstr "Diagnostics copied to clipboard."
+
+msgid "Nacht-Zeitraffer bis 06:50 Uhr"
+msgstr "Night fast-forward to 06:50"
+
+msgid "Ab leerem Resort oder spätestens 19 Uhr. Auf 1×, 4× und 8× gleich schnell; laufende Rettungen werden sicher weiter simuliert."
+msgstr "When the resort is empty or from 19:00. Equally fast at 1x, 4x or 8x; ongoing rescues continue safely."
+
+msgid "Festtags-Kakao"
+msgstr "Festive hot cocoa"
+
+msgid "Weihnachtspunsch"
+msgstr "Christmas punch"
+
+msgid "Festtags-Schmarrn"
+msgstr "Festive Kaiserschmarrn"
+
+msgid "Weihnachtsmenü"
+msgstr "Christmas menu"
+
+msgid "Weihnachtsgeschenk"
+msgstr "Christmas gift"
+
+msgid "Holz-Weihnachtsstern"
+msgstr "Wooden Christmas star"
+
+msgid "Speisen, Getränke und Souvenirs werden nach echten Besuchen verkauft. Normale Warenkosten fallen je Verkauf an; saisonale Vorräte werden beim Bestellen bezahlt. Kurse und kostenlose Grunddienste behalten ihre Betriebsregeln."
+msgstr "Food, drinks and souvenirs are sold after actual visits. Ordinary supply costs are charged per sale; seasonal inventory is paid for when ordering. Courses and free basic services keep their existing operating rules."
+
+msgid "Lagerbestand: %d Stück · in Lieferung: %d Stück · Einkaufspreis %.2f € je Stück."
+msgstr "Stock: %d units · on order: %d units · purchase cost %.2f € per unit."
+
+msgid "Saisonware wird bei Bestellung bezahlt. Der spätere Verkauf verbraucht nur den vorhandenen Bestand."
+msgstr "Seasonal goods are prepaid when ordered. Later sales only consume available stock."
+
+msgid "Lieferung in %d Spielminuten."
+msgstr "Delivery in %d game minutes."
+
+msgid "Außerhalb der Saison bleibt der Vorrat für die nächste Weihnachtszeit erhalten."
+msgstr "Outside the season, stock is retained for the next Christmas period."
+
+msgid "Weihnachtslager & Nachschub"
+msgstr "Christmas stock & deliveries"
+
+msgid "24 Einheiten bestellen · %.2f €"
+msgstr "Order 24 units · %.2f €"
+
+msgid "Lieferung bestellt."
+msgstr "Delivery ordered."
+
+msgid "Bestellung derzeit nicht möglich."
+msgstr "Ordering is currently unavailable."
+
+
+msgid "Weihnachten & Winterfest"
+msgstr "Christmas & Winter Festival"
+
+msgid "Weihnachtsgebäude selbst bauen"
+msgstr "Build your own Christmas buildings"
+
+msgid "Festliche Dekoration hat keine Ausbaustufen."
+msgstr "Festive decorations have no upgrade levels."
+
+msgid "Festliche Dorfarchitektur mit Zuckerguss und Weihnachtsdekoration."
+msgstr "Festive village architecture with icing and Christmas decorations."
+
+msgid "Weihnachtliche Werkstatt als frei platzierbare Dorfattraktion."
+msgstr "A Christmas workshop that can be placed as a village attraction."
+
+msgid "Festliche Bühne für das Winterdorf. Zunächst eine dekorative Attraktion."
+msgstr "A festive stage for the winter village. Initially a decorative attraction."
+
+msgid "Liebevoller Weihnachtsmarktstand als dekorative Dorfattraktion."
+msgstr "A lovingly crafted Christmas market stall as a decorative village attraction."

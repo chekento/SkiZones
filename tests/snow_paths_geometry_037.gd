@@ -9,6 +9,7 @@ class View:
 	var zoom := 100.0
 	var quality_tier := 0
 	var _pedestrian_snapshot := {}
+	var visual_style := "alpine"
 	func ground_position(at: Vector2, offset: float = 0.0) -> Vector3:
 		return Vector3(at.x,offset,at.y)
 	func surface_position(at: Vector2) -> Vector3:
@@ -34,6 +35,19 @@ func run() -> void:
 			var above:=true
 			for vertex in mesh.get_faces(): above=above and absf(vertex.y-view.surface_position(Vector2(vertex.x,vertex.z)).y-0.045)<0.0001
 			check(above,"Incremental trails follow every point of the raised, sloping plaza")
+	# December previously changed only the immediate build's vertex colors.
+	# Explicit season fixtures make this regression reproducible all year.
+	var baseline: PackedColorArray = Surfaces.new().build(view,layout,false,"").surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	for season in ["advent","christmas","new_year_eve","new_year"]:
+		var direct := Surfaces.new().build(view,layout,false,season)
+		var incremental := Surfaces.new()
+		incremental.start(layout,false,season)
+		while not incremental.advance(view,1): pass
+		var colors: PackedColorArray = direct.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		check(colors == incremental.result().surface_get_arrays(0)[Mesh.ARRAY_COLOR],"Seasonal palette is identical across build modes: "+season)
+		check(colors != baseline,"Seasonal palette remains visibly distinct: "+season)
+		check(direct.get_faces() == incremental.result().get_faces(),"Seasonal styling preserves walk geometry: "+season)
+		check(incremental.festival_season == season,"Budgeted build retains its captured season: "+season)
 	var snow:=Wear.new()
 	view.add_child(snow)
 	snow.setup()

@@ -6,6 +6,8 @@ const Styles=preload("res://src/core/visual_styles.gd")
 const Catalog=preload("res://src/core/catalog.gd")
 const Facade=preload("res://src/world/facade_identity_042.gd")
 static func dimensions(kind: String,level: int=1) -> Vector3:
+	if kind in Catalog.FESTIVE_BUILDINGS:
+		return {"gingerbread_lodge":Vector3(26,24,24),"gift_workshop":Vector3(24,22,22),"winter_stage":Vector3(24,19,18),"market_stall":Vector3(20,19,18)}[kind]
 	if kind.begins_with("wc_"):
 		# A newly placed Portable Toilet visibly grows into the next sanitation
 		# architecture without changing its stable saved building kind.
@@ -22,6 +24,9 @@ static func dimensions(kind: String,level: int=1) -> Vector3:
 	return Vector3(width,floors*8.0+3.0,depth)
 static func building(kind: String,level: int,accent: Color,style: String) -> ArrayMesh:
 	style=Styles.valid(style)
+	# Runtime load avoids the existing festive artwork's dependency on cabin assets.
+	if kind in Catalog.FESTIVE_BUILDINGS:
+		return load("res://src/world/festive_buildings.gd").make(kind,style)
 	if kind.begins_with("wc_"):
 		if style=="monochrome":
 			var drawing:=Lines.new()

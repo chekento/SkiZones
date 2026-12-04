@@ -6,6 +6,23 @@ const Lines=preload("res://src/world/line_art.gd")
 const Art = preload("res://src/world/alpine_art.gd")
 const VisualStyles = preload("res://src/core/visual_styles.gd")
 
+## Raised, five-point star: beveled front and back faces are part of the
+## same original colored mesh. It reads from either side of the village.
+static func _tree_star(a: RefCounted, center: Vector3, gold: Color) -> void:
+	var outline := PackedVector3Array()
+	for i in range(10):
+		var angle := PI * 0.5 + float(i) * TAU / 10.0
+		var radius := 1.65 if i % 2 == 0 else 0.72
+		outline.append(center + Vector3(cos(angle)*radius,sin(angle)*radius,0))
+	for side in [-1,1]:
+		var tip := center + Vector3(0,0,float(side)*0.43)
+		for i in range(10):
+			var p := outline[i]
+			var q := outline[(i+1)%10]
+			var normal := (q-p).cross(tip-p).normalized()
+			if normal.z * side < 0: normal = -normal
+			a._facet([p,q,tip],normal,gold.lightened(0.20) if i%2==0 else gold)
+
 static func make(kind: String, style: String = "alpine") -> ArrayMesh:
 	if kind in FestiveBuildings.KINDS: return FestiveBuildings.make(kind,style)
 	if style=="monochrome":return Lines.new().prop(kind)
@@ -28,7 +45,8 @@ static func make(kind: String, style: String = "alpine") -> ArrayMesh:
 					var angle := float(n)*TAU/7+layer*0.5
 					var at := Vector3(cos(angle)*(4.3-layer*0.8),y+1.5,sin(angle)*(4.3-layer*0.8))
 					a.sphere(at,0.46,red if n%2==0 else gold)
-			a.cone(Vector3(0,17.2,0),1.15,2.2,gold,0.02)
+			a.cone(Vector3(0,17.2,0),0.28,1.8,gold,0.18)
+			_tree_star(a,Vector3(0,18.8,0),gold)
 		"gifts":
 			for i in range(4):
 				var x := -2.8+i*1.8
@@ -43,7 +61,16 @@ static func make(kind: String, style: String = "alpine") -> ArrayMesh:
 			a.sphere(Vector3(0,2.4,0),2.5,snow)
 			a.sphere(Vector3(0,5.3,0),1.7,snow)
 			for x in [-0.65,0.65]: a.sphere(Vector3(x,5.6,1.37),0.2,wood.darkened(0.45))
-			a.cone(Vector3(0,5.0,1.85),0.4,1.6,Color("e89f4c"),0.02)
+			var carrot := CylinderMesh.new()
+			carrot.bottom_radius = 0.38
+			carrot.top_radius = 0.025
+			carrot.height = 1.6
+			carrot.radial_segments = 8
+			a.add(carrot,Vector3(0,5.15,2.22),Color("e89f4c"),Vector3(PI*0.5,0,0))
+			a.cone(Vector3(0,4.1,0),1.68,0.56,red,1.64)
+			a.soft_box(Vector3(0.9,3.55,1.45),Vector3(0.72,1.45,0.24),red,Vector3(0,0,-0.16),0.1)
+			for i in range(3):
+				a.sphere(Vector3(0,1.9+float(i)*0.55,2.32),0.18,wood.darkened(0.42))
 			a.box(Vector3(0,7.0,0),Vector3(3.1,0.5,2.7),metal)
 			a.cone(Vector3(0,7.65,0),1.1,1.3,metal,0.6)
 			for side in [-1,1]:
