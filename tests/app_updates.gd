@@ -40,4 +40,12 @@ func _init() -> void:
 	check(Catalog.pending({"version":1,"candidate":"broken"},"0.17.0",22).is_empty(),"A damaged staged-update receipt is rejected safely")
 	invalid_receipt=receipt.duplicate(true);invalid_receipt.build.version_code=22
 	check(Catalog.pending(invalid_receipt,"0.17.0",22).is_empty(),"A stale receipt with an old Android version code is rejected")
+	# December preview must be visible to existing public and device-candidate installs.
+	var december:=Catalog.select([release("0.42.4"),release("0.42.5"),release("0.42.6")],"0.42.5")
+	check(december.get("version")=="0.42.6" and december.get("file_name")=="SkiZones-0.42.6-android-arm64.apk","December preview is selected over the same-version device candidate")
+	check(Catalog.select([release("0.42.6")],"0.42.4").get("version")=="0.42.6","Previous public installation also detects December preview")
+	var december_build: Dictionary={"version":"0.42.6","version_code":63,"file_name":"SkiZones-0.42.6-android-arm64.apk","package":Catalog.PACKAGE,"architecture":"arm64-v8a","size_bytes":188704635,"sha256":"a".repeat(64)}
+	check(not Catalog.manifest(december_build,december,62).is_empty() and not Catalog.manifest(december_build,december,61).is_empty(),"New Android code permits an update of both prior installs")
+	check(Catalog.manifest(december_build,december,63).is_empty(),"Android code cannot reinstall a same-code APK")
+	check(Catalog.select([release("0.42.6")],"0.42.6").is_empty(),"December release stops offering itself after installation")
 	print("APP UPDATES: %d passed; %d failed"%[passed,failed]);quit(1 if failed else 0)
