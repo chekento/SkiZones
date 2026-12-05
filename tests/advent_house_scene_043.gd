@@ -48,7 +48,7 @@ func run()->void:
 		# door centers onto the phone screen and pick them with screen rays.
 		camera.global_position=house.to_global(Vector3(0,17,96))
 		camera.look_at(house.to_global(Vector3(0,15,0)),Vector3.UP)
-		for number in [1,6,12,24]:
+		for number in range(1,25):
 			var surface:Vector3=house.to_global(AdventHouse.door_center(number))
 			var tap:Vector2=camera.unproject_position(surface)
 			check(scene.pick_advent_door(camera,tap)==number,style+" camera touch selects numbered door "+str(number))

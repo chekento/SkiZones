@@ -81,16 +81,20 @@ func run() -> void:
 	panel.archive.path="user://winter25_calendar_ui_test.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(panel.archive.path))
 	panel.open()
-	check(panel.visible and find_button(panel,"★ 6").disabled,"An open December 5 calendar keeps tomorrow's bonus door locked")
+	var locked_door:=panel.find_child("Door_06",true,false) as Button
+	check(panel.visible and locked_door!=null and locked_door.disabled and locked_door.get_meta("door_state")=="locked","An open December 5 calendar keeps tomorrow's bonus door locked")
 	panel.today={"year":2026,"month":12,"day":6,"hour":0,"minute":0,"second":0}
 	panel._process(0.1)
-	var door:=find_button(panel,"★ 6")
-	check(door!=null and not door.disabled,"A calendar left open over midnight unlocks the actual new day's door")
-	door.pressed.emit()
+	var door:=panel.find_child("Door_06",true,false) as Button
+	check(door!=null and not door.disabled and door.get_meta("door_state")=="ready","A calendar left open over midnight unlocks the actual new day's door")
+	if door!=null:
+		door.pressed.emit()
+	var opened_door:=panel.find_child("Door_06",true,false) as Button
+	check(opened_door!=null and opened_door.disabled and opened_door.get_meta("door_state")=="open" and opened_door.get_node_or_null("pmdd_art") is TextureRect,"The opened door visibly changes state and reveals its PMDD thumbnail")
 	check(panel.archive.overview(panel.today).claimed.has(6) and game.hud.labels.status.text=="Door 6 opened · +12 Winter Coins!","The real door action saves one reward and shows its English numbered confirmation")
 	var decoration:=find_button(panel,"Wooden stars")
 	check(decoration!=null and decoration.text.ends_with("Winter Coins"),"Decoration prices use the selected language")
-	decoration.pressed.emit()
+	if decoration!=null:decoration.pressed.emit()
 	check(panel.archive.overview(panel.today).owned.has("star") and game.hud.labels.status.text=="Decoration permanently unlocked: Wooden stars","Buying decoration translates both the action and the item name")
 	await capture("winter25-calendar-en")
 	panel.today={"year":2026,"month":12,"day":31,"hour":23,"minute":54,"second":59}
