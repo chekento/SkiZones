@@ -14,6 +14,7 @@ func check(ok:bool,detail:String)->void:
 	else:failed+=1;push_error("FAIL "+detail)
 
 func run()->void:
+	check_full_calendar()
 	var recognized:Dictionary={}
 	for number in range(1,25):
 		var middle:Vector3=House.door_center(number)
@@ -66,3 +67,54 @@ func run()->void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(archive.path))
 	print("RESULT: %d passed; %d failed" % [passed,failed])
 	quit(1 if failed else 0)
+
+func check_full_calendar()->void:
+	var archive:=Calendar.new()
+	archive.path="user://advent_all_24_043_qa.cfg"
+	var absolute_path: String=ProjectSettings.globalize_path(archive.path)
+	DirAccess.remove_absolute(absolute_path)
+	var expected_coins:=0
+	var actual_clicks: Array[int]=[]
+	var christmas: Dictionary={"year":2026,"month":12,"day":24}
+	var first_day: Dictionary={"year":2026,"month":12,"day":1}
+	var grid: VBoxContainer=CalendarUI.build_door_grid(first_day,[],320.0,func(day:int):actual_clicks.append(day))
+	check(grid.get_child_count()==6,"Phone calendar stacks six offset rows")
+	for row in range(6):
+		var stagger:=grid.get_child(row) as MarginContainer
+		check(stagger.get_theme_constant("margin_left")== (12 if row%2==1 else 0),"Calendar row %d is visibly staggered" % row)
+	for number in range(1,25):
+		var cell:=grid.find_child("Door_%02d" % number,true,false) as Button
+		check(cell!=null and cell.get_meta("door_state")==("ready" if number==1 else "locked") and cell.disabled==(number!=1),"Door %d has the correct initial touch state" % number)
+		if cell!=null:
+			check(cell.get_node("Number").text==("%02d" % number),"Door %d retains a clear numeric label" % number)
+		var early: Dictionary={"year":2026,"month":11 if number==1 else 12,"day":30 if number==1 else number-1}
+		check(not archive.claim(number,early).ok,"Door %d cannot claim a day early" % number)
+	grid.free()
+	grid=CalendarUI.build_door_grid(christmas,[],360.0,func(day:int):actual_clicks.append(day))
+	for number in range(1,25):
+		var cell:=grid.find_child("Door_%02d" % number,true,false) as Button
+		if cell==null:continue
+		check(not cell.disabled,"Door %d is actionable on Christmas Eve" % number)
+		cell.pressed.emit()
+		var exact_date: Dictionary={"year":2026,"month":12,"day":number}
+		var grant: Dictionary=archive.claim(number,exact_date)
+		expected_coins+=Calendar.reward(number)
+		check(grant.ok and grant.get("coins")==Calendar.reward(number) and not archive.claim(number,exact_date).ok,"Door %d grants its exact reward once" % number)
+	grid.free()
+	check(actual_clicks.size()==24,"All 24 calendar buttons send an activation")
+	for index in range(actual_clicks.size()):
+		check(actual_clicks[index]==index+1,"Calendar presses select the correct door: %d" % (index+1))
+	var fresh:=Calendar.new()
+	fresh.path=archive.path
+	var saved: Dictionary=fresh.overview(christmas)
+	check(saved.claimed.size()==24 and saved.coins==expected_coins,"All 24 states and complete reward total persist")
+	grid=CalendarUI.build_door_grid(christmas,saved.claimed,360.0,func(_day:int):pass)
+	for number in range(1,25):
+		var cell:=grid.find_child("Door_%02d" % number,true,false) as Button
+		check(cell!=null and cell.disabled and cell.get_meta("door_state")=="open","Door %d reloads visibly open and cannot pay again" % number)
+		if cell!=null:
+			var art:=cell.get_node_or_null("PMDDArt") as TextureRect
+			check(art!=null and art.texture!=null and art.texture.get_width()==160,"Door %d uses a downscaled shared winter thumbnail" % number)
+	grid.free()
+	check(fresh.overview({"year":2027,"month":12,"day":1}).claimed.is_empty(),"A new year does not inherit last year's open doors")
+	DirAccess.remove_absolute(absolute_path)

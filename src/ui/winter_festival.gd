@@ -21,6 +21,112 @@ var _calendar_state := ""
 static func door_button_width(viewport_width:float)->float:
 	return 64.0 if viewport_width<450.0 else 90.0
 
+const DOOR_ART := [
+	"res://assets/seasonal/advent_poster_original.webp",
+	"res://assets/seasonal/advent_poster_alt_01.webp",
+	"res://assets/seasonal/christmas_poster_alt_01.webp",
+]
+static var _door_thumbnails: Dictionary = {}
+
+static func _door_art(number:int)->Texture2D:
+	var index: int=2 if number==24 else 1 if number==6 else number%2
+	if not _door_thumbnails.has(index):
+		var source := load(DOOR_ART[index]) as Texture2D
+		if source==null:return null
+		var art: Image=source.get_image()
+		if art==null or art.is_empty():return null
+		if art.is_compressed() and art.decompress()!=OK:return null
+		var target_height: int=maxi(1,roundi(160.0*art.get_height()/art.get_width()))
+		art.resize(160,target_height,Image.INTERPOLATE_LANCZOS)
+		_door_thumbnails[index]=ImageTexture.create_from_image(art)
+	return _door_thumbnails[index] as Texture2D
+
+static func _door_panel(fill:Color,edge:Color)->StyleBoxFlat:
+	var panel:=StyleBoxFlat.new()
+	panel.bg_color=fill
+	panel.border_color=edge
+	panel.set_border_width_all(2)
+	panel.set_corner_radius_all(8)
+	panel.shadow_color=Color(0.03,0.07,0.12,0.34)
+	panel.shadow_size=3
+	panel.shadow_offset=Vector2(0,2)
+	return panel
+
+static func build_door_grid(now:Dictionary,claimed:Array,viewport_width:float,activate:Callable)->VBoxContainer:
+	var grid:=VBoxContainer.new()
+	grid.name="AdventDoorGrid"
+	grid.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("separation",7)
+	var cell_width:float=minf(door_button_width(viewport_width),maxf(44.0,floor((viewport_width-100.0)/4.0)))
+	for row in range(6):
+		var stagger:=MarginContainer.new()
+		stagger.add_theme_constant_override("margin_left",12 if row%2==1 else 0)
+		stagger.add_theme_constant_override("margin_right",0 if row%2==1 else 12)
+		grid.add_child(stagger)
+		var line:=HBoxContainer.new()
+		line.add_theme_constant_override("separation",6)
+		stagger.add_child(line)
+		for column in range(AdventHouse.COLUMNS):
+			var number:int=row*AdventHouse.COLUMNS+column+1
+			var owned:bool=claimed.has(number)
+			var ready:bool=AnnualFestival.unlocked(now,number) and not owned
+			var special:bool=number in [6,24]
+			var edge:=Color("b6eee0") if owned else Color("f5d38e") if ready or special else Color("74839b")
+			var fill:=Color("123631") if owned else Color("71374b") if special and ready else Color("255365") if ready else Color("263447")
+			var button:=Button.new()
+			button.name="Door_%02d" % number
+			button.set_meta("door_number",number)
+			button.set_meta("door_state","open" if owned else "ready" if ready else "locked")
+			button.custom_minimum_size=Vector2(cell_width,78)
+			button.disabled=not ready
+			button.tooltip_text="%02d · %s" % [number,L.text("Geöffnet" if owned else "Bereit" if ready else "Noch gesperrt")]
+			for style in ["normal","disabled","focus","hover","pressed"]:
+				var tint:Color=fill.lightened(0.16) if style=="hover" else fill.darkened(0.18) if style=="pressed" else fill
+				button.add_theme_stylebox_override(style,_door_panel(tint,edge.lightened(0.24) if style=="focus" else edge))
+			line.add_child(button)
+			if owned:
+				var backdrop:=TextureRect.new()
+				backdrop.name="PMDDArt"
+				backdrop.texture=_door_art(number)
+				backdrop.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+				backdrop.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+				backdrop.mouse_filter=Control.MOUSE_FILTER_IGNORE
+				button.add_child(backdrop)
+				backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				backdrop.offset_left=4
+				backdrop.offset_top=4
+				backdrop.offset_right=-4
+				backdrop.offset_bottom=-4
+				backdrop.modulate=Color(0.83,0.92,1.0,0.79)
+			var number_label:=Label.new()
+			number_label.name="Number"
+			number_label.text="%02d" % number
+			number_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			number_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+			number_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			number_label.add_theme_font_size_override("font_size",24)
+			number_label.add_theme_color_override("font_color",Color("fff6df"))
+			number_label.add_theme_color_override("font_outline_color",Color("12212d"))
+			number_label.add_theme_constant_override("outline_size",7)
+			button.add_child(number_label)
+			number_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			number_label.offset_bottom=-19
+			var status:=Label.new()
+			status.name="Status"
+			status.text="✓" if owned else "✦" if ready else "○"
+			status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			status.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+			status.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			status.add_theme_font_size_override("font_size",17)
+			status.add_theme_color_override("font_color",edge)
+			status.add_theme_color_override("font_outline_color",Color("12212d"))
+			status.add_theme_constant_override("outline_size",6)
+			button.add_child(status)
+			status.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			status.offset_top=42
+			button.pressed.connect(activate.bind(number))
+	return grid
+
 func current_date() -> Dictionary:
 	return AnnualFestival.device_now()
 
@@ -60,12 +166,23 @@ func open() -> void:
 ## the menu; tapping a locked or previously opened door grants nothing.
 func open_world_door(number:int)->bool:
 	if number<1 or number>24 or not AnnualFestival.visible(current_date()):return false
-	var answer:Dictionary=archive.claim(number,current_date())
-	if bool(answer.get("ok",false)):
+	var claimed: bool=_claim_door(number,current_date())
+	open()
+	return claimed
+
+func _claim_door(number:int,now:Dictionary)->bool:
+	var answer: Dictionary=archive.claim(number,now)
+	var granted: bool=bool(answer.get("ok",false))
+	if granted:
 		hud.game.view.festival_scene.reveal_advent_door(number)
 	hud.toast(L.text(str(answer.get("message",""))))
-	open()
-	return bool(answer.get("ok",false))
+	return granted
+
+func _claim_calendar_door(number:int)->void:
+	var scroll_before: int=scroll.scroll_vertical
+	_claim_door(number,current_date())
+	_rebuild()
+	scroll.set_deferred("scroll_vertical",scroll_before)
 
 func close() -> void:
 	if visible: hud.game.paused=_was_paused
@@ -87,36 +204,9 @@ func _rebuild(date: Dictionary = {}) -> void:
 	hud._label(contents,L.text("01.–24. Dezember. Vergangene Türchen bleiben bis Silvester einlösbar. Tür 6 und 24 enthalten besondere Geschenke."),16,hud.MUTED,true)
 	hud._label(contents,L.text("Wintertaler: %d · Jahr %d") % [int(state.coins),int(state.year)],22,hud.INK,true)
 	if stage=="advent" or stage=="christmas" or stage=="new_year_eve":
-		var grid:=GridContainer.new()
-		grid.columns=AdventHouse.COLUMNS
+		hud._label(contents,"✓ %s   ·   ✦ %s   ·   ○ %s" % [L.text("Geöffnet"),L.text("Bereit"),L.text("Noch gesperrt")],16,hud.INK,true)
+		var grid: VBoxContainer=build_door_grid(now,state.claimed,get_viewport_rect().size.x,_claim_calendar_door)
 		contents.add_child(grid)
-		for door in range(1,25):
-			var number: int=door
-			var owned: bool=state.claimed.has(number)
-			var can_open: bool=AnnualFestival.unlocked(now,number) and not owned
-			var button: Button=hud._button(grid,("★ " if number in [6,24] else "❄ ") + str(number) + (" ✓" if owned else ""),func(): pass)
-			button.custom_minimum_size=Vector2(door_button_width(get_viewport_rect().size.x),68)
-			# Wooden door panels with a distinct open/locked state instead
-			# of bare text: the same 4-by-6 facade as the 3D Advent house.
-			var panel:=StyleBoxFlat.new()
-			panel.bg_color=Color("7b9a92") if owned else Color("ba9059") if number in [6,24] else Color("89614d")
-			panel.border_color=Color("eee2be")
-			panel.set_border_width_all(3)
-			panel.set_corner_radius_all(5)
-			panel.content_margin_left=10
-			panel.content_margin_right=10
-			button.add_theme_stylebox_override("normal",panel)
-			button.add_theme_stylebox_override("disabled",panel)
-			button.add_theme_color_override("font_color",Color("fff8e7"))
-			button.add_theme_color_override("font_disabled_color",Color("e4d9c4"))
-			button.disabled=not can_open
-			button.pressed.connect(func():
-				var answer=archive.claim(number,current_date())
-				hud.toast(L.text(str(answer.message)))
-				if bool(answer.get("ok",false)):
-					hud.game.view.festival_scene.reveal_advent_door(number)
-				_rebuild()
-			)
 	if stage=="new_year_eve":
 		hud._label(contents,L.text("Silvester – gemeinsam in das neue Jahr!"),24,hud.TEAL,true)
 		clock_label=hud._label(contents,L.text("Jahreswechsel am 31. Dezember") if int(now.day)<31 else "",32,hud.INK,true)
