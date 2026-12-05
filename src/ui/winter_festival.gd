@@ -54,7 +54,7 @@ static func _door_panel(fill:Color,edge:Color)->StyleBoxFlat:
 
 static func build_door_grid(now:Dictionary,claimed:Array,viewport_width:float,activate:Callable)->VBoxContainer:
 	var grid:=VBoxContainer.new()
-	grid.name="AdventDoorGrid"
+	grid.name="advent_door_grid"
 	grid.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
 	grid.add_theme_constant_override("separation",7)
 	var cell_width:float=minf(door_button_width(viewport_width),maxf(44.0,floor((viewport_width-100.0)/4.0)))
@@ -79,14 +79,14 @@ static func build_door_grid(now:Dictionary,claimed:Array,viewport_width:float,ac
 			button.set_meta("door_state","open" if owned else "ready" if ready else "locked")
 			button.custom_minimum_size=Vector2(cell_width,78)
 			button.disabled=not ready
-			button.tooltip_text="%02d · %s" % [number,L.text("Geöffnet" if owned else "Bereit" if ready else "Noch gesperrt")]
+			button.tooltip_text=("%02d" % number)+" · "+L.text("Geöffnet" if owned else "Bereit" if ready else "Noch gesperrt")
 			for style in ["normal","disabled","focus","hover","pressed"]:
 				var tint:Color=fill.lightened(0.16) if style=="hover" else fill.darkened(0.18) if style=="pressed" else fill
 				button.add_theme_stylebox_override(style,_door_panel(tint,edge.lightened(0.24) if style=="focus" else edge))
 			line.add_child(button)
 			if owned:
 				var backdrop:=TextureRect.new()
-				backdrop.name="PMDDArt"
+				backdrop.name="pmdd_art"
 				backdrop.texture=_door_art(number)
 				backdrop.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 				backdrop.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -99,7 +99,7 @@ static func build_door_grid(now:Dictionary,claimed:Array,viewport_width:float,ac
 				backdrop.offset_bottom=-4
 				backdrop.modulate=Color(0.83,0.92,1.0,0.79)
 			var number_label:=Label.new()
-			number_label.name="Number"
+			number_label.name="number_label"
 			number_label.text="%02d" % number
 			number_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 			number_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -112,7 +112,7 @@ static func build_door_grid(now:Dictionary,claimed:Array,viewport_width:float,ac
 			number_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			number_label.offset_bottom=-19
 			var status:=Label.new()
-			status.name="Status"
+			status.name="door_status"
 			status.text="✓" if owned else "✦" if ready else "○"
 			status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 			status.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
@@ -204,7 +204,7 @@ func _rebuild(date: Dictionary = {}) -> void:
 	hud._label(contents,L.text("01.–24. Dezember. Vergangene Türchen bleiben bis Silvester einlösbar. Tür 6 und 24 enthalten besondere Geschenke."),16,hud.MUTED,true)
 	hud._label(contents,L.text("Wintertaler: %d · Jahr %d") % [int(state.coins),int(state.year)],22,hud.INK,true)
 	if stage=="advent" or stage=="christmas" or stage=="new_year_eve":
-		hud._label(contents,"✓ %s   ·   ✦ %s   ·   ○ %s" % [L.text("Geöffnet"),L.text("Bereit"),L.text("Noch gesperrt")],16,hud.INK,true)
+		hud._label(contents,"✓ "+L.text("Geöffnet")+"   ·   ✦ "+L.text("Bereit")+"   ·   ○ "+L.text("Noch gesperrt"),16,hud.INK,true)
 		var grid: VBoxContainer=build_door_grid(now,state.claimed,get_viewport_rect().size.x,_claim_calendar_door)
 		contents.add_child(grid)
 	if stage=="new_year_eve":

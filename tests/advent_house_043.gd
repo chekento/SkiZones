@@ -86,7 +86,7 @@ func check_full_calendar()->void:
 		var cell:=grid.find_child("Door_%02d" % number,true,false) as Button
 		check(cell!=null and cell.get_meta("door_state")==("ready" if number==1 else "locked") and cell.disabled==(number!=1),"Door %d has the correct initial touch state" % number)
 		if cell!=null:
-			check(cell.get_node("Number").text==("%02d" % number),"Door %d retains a clear numeric label" % number)
+			check(cell.get_node("number_label").text==("%02d" % number),"Door %d retains a clear numeric label" % number)
 		var early: Dictionary={"year":2026,"month":11 if number==1 else 12,"day":30 if number==1 else number-1}
 		check(not archive.claim(number,early).ok,"Door %d cannot claim a day early" % number)
 	grid.free()
@@ -113,7 +113,7 @@ func check_full_calendar()->void:
 		var cell:=grid.find_child("Door_%02d" % number,true,false) as Button
 		check(cell!=null and cell.disabled and cell.get_meta("door_state")=="open","Door %d reloads visibly open and cannot pay again" % number)
 		if cell!=null:
-			var art:=cell.get_node_or_null("PMDDArt") as TextureRect
+			var art:=cell.get_node_or_null("pmdd_art") as TextureRect
 			check(art!=null and art.texture!=null and art.texture.get_width()==160,"Door %d uses a downscaled shared winter thumbnail" % number)
 	grid.free()
 	check(fresh.overview({"year":2027,"month":12,"day":1}).claimed.is_empty(),"A new year does not inherit last year's open doors")
