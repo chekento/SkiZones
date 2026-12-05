@@ -1,6 +1,6 @@
 # SkiZones – vollständiges Changelog und APK-Versionsarchiv
 
-Dieses Dokument enthält die ausführlichen technischen Release-Notizen für **58 veröffentlichte Android-Previews**. Die Einträge stammen aus versionierten Dateien unter docs/releases/ oder, falls keine Datei vorliegt, aus dem jeweiligen GitHub-Release. Die tatsächlich vorhandenen APK-Dateien werden direkt verlinkt. Neueste Version zuerst.
+Dieses Dokument enthält die ausführlichen technischen Release-Notizen für **59 veröffentlichte Android-Previews**. Die Einträge stammen aus versionierten Dateien unter docs/releases/ oder, falls keine Datei vorliegt, aus dem jeweiligen GitHub-Release. Die tatsächlich vorhandenen APK-Dateien werden direkt verlinkt. Neueste Version zuerst.
 
 [Spielübersicht](README.md) · [Alle GitHub-Releases](https://github.com/chekento/SkiZones/releases)
 
@@ -8,6 +8,7 @@ Dieses Dokument enthält die ausführlichen technischen Release-Notizen für **5
 
 | Version | Datum (UTC) | Schwerpunkt | APK | Detaillierte Notizen |
 |---|---|---|---|---|
+| **[v0.43.0](https://github.com/chekento/SkiZones/releases/tag/v0.43.0)** | 05.12.2026 | Weihnachtsversion mit neuem Adventskalender | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.43.0/SkiZones-0.43.0-android-arm64.apk) | [Details](docs/releases/0.43.0.md) |
 | **[v0.42.6](https://github.com/chekento/SkiZones/releases/tag/v0.42.6)** | 04.12.2026 | Weihnachtswelt & Dezember-Update | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.6/SkiZones-0.42.6-android-arm64.apk) | [Details](docs/releases/0.42.6.md) |
 | **[v0.42.4](https://github.com/chekento/SkiZones/releases/tag/v0.42.4)** | 21.11.2026 | Spielstandsicherheit: neuestes Backup gewinnt | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.4/SkiZones-0.42.4-android-arm64.apk) | [Details](docs/releases/0.42.4.md) |
 | **[v0.42.3](https://github.com/chekento/SkiZones/releases/tag/v0.42.3)** | 21.11.2026 | P0-Spielstandsicherheit, Personalwege, Rettung und schnelle Nächte | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.3/SkiZones-0.42.3-android-arm64.apk) | [Details](docs/releases/0.42.3.md) |
@@ -68,6 +69,23 @@ Dieses Dokument enthält die ausführlichen technischen Release-Notizen für **5
 | **[v0.42.0-test.1](https://github.com/chekento/SkiZones/releases/tag/v0.42.0-test.1)** | 15.11.2026 | Test 1 für Android ARM64 | [APK ARM64](https://github.com/chekento/SkiZones/releases/download/v0.42.0-test.1/SkiZones-0.42.0-test1-android-arm64.apk) | [Details](https://github.com/chekento/SkiZones/releases/tag/v0.42.0-test.1) |
 
 ## Ausführliches Änderungsprotokoll
+
+## v0.43.0 · Weihnachtsversion mit neuem Adventskalender (05.12.2026)
+
+**Veröffentlichung:** [GitHub Release](https://github.com/chekento/SkiZones/releases/tag/v0.43.0) · **[APK herunterladen](https://github.com/chekento/SkiZones/releases/download/v0.43.0/SkiZones-0.43.0-android-arm64.apk)** (180.0 MiB, ARM64) · [SHA-256-Datei](https://github.com/chekento/SkiZones/releases/download/v0.43.0/SkiZones-0.43.0-android-arm64.apk.sha256) · [Build-Manifest](https://github.com/chekento/SkiZones/releases/download/v0.43.0/manifest.json) · [Originalnotizen](docs/releases/0.43.0.md) · [Quellcode zum Tag](https://github.com/chekento/SkiZones/tree/v0.43.0)
+
+Android ARM64 · VersionCode 64 · gleicher Paketname und bestehende App-Signatur.
+
+- **Neues Kalenderfenster:** 24 gut lesbare Nummern in sechs leicht versetzten Reihen. Häkchen, Stern und Kreis zeigen, ob ein Türchen geöffnet, verfügbar oder gesperrt ist.
+- **Kleine PMDD-Winterbilder:** Hinter geöffneten Türen erscheinen bereits mitgelieferte Wintermotive als gemeinsam genutzte 160-Pixel-Miniaturen, ohne neue Bilddateien in der APK.
+- **Ein Kalender, zwei Zugänge:** Im Fenster und direkt an der 3D-Fassade gelten dieselben lokalen Dezemberdaten und einmaligen Jahresbelohnungen. Geöffnete Türen bleiben nach Neustart sichtbar.
+- Die begehbare Winterwelt, die vier platzierbaren Weihnachtsgebäude sowie die Speicher- und Wiederherstellungskorrekturen bleiben enthalten.
+
+Die Android-Pipeline prüft vor der Veröffentlichung Export, Signaturkontinuität, historische Karrieren und den App-Lebenszyklus auf API 30 und 36. Emulatorprüfungen ersetzen keinen Test des eigenen Spielstands auf einem physischen Gerät.
+
+**Installation:** In der vorhandenen App unter Updates nachsehen. Eine manuelle Installation über dieselbe App vornehmen, nicht deinstallieren und keine App-Daten löschen.
+
+---
 
 ## v0.42.6 · Weihnachtswelt & Dezember-Update (04.12.2026)
 
